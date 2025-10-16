@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Train Information and Map</title>
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css"/>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+
+    <style>
+        body {
+            display: flex;
+            height: 100vh;
+            margin: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        .info {
+            width: 50%;
+            padding: 20px;
+            background-color: #f0f0f0;
+            box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
+        }
+
+        #map {
+            width: 50%;
+            height: 100vh;
+        }
+
+        h1 {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        p {
+            font-size: 18px;
+            margin: 5px 0;
+        }
+
+        .btn-share {
+            margin-top: 20px;
+            padding: 10px 20px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .btn-share:hover {
+            background-color: #0056b3;
+        }
+
+    </style>
+</head>
+<body>
+
+<!-- Train Information Section -->
+<div class="info">
+    <div>
+        <h1>Train Information</h1>
+        <p><strong>Searched Route:</strong> <span id="route"></span></p>
+        <p><strong>Train Number:</strong> <span id="train-number"></span></p>
+        <p><strong>Train Name:</strong> <span id="train-name"></span></p>
+        <p><strong>Departed Origin at:</strong> <span id="departure"></span></p>
+        <p><strong>Expected Time of Arrival:</strong> <span id="arrival"></span></p>
+        <p><strong>Deviation from Schedule: </strong><span id="delay"></span></p>
+        <br>
+        <p><strong>Next Station: </strong><span id="last-station"></span></p>
+        <p><strong>Current Speed: </strong><span id="speed"></span></p>
+    </div>
+    <button class="btn-share" id="shareButton">Share Train Tracking</button>
+</div>
+
+<!-- Map Container -->
+<div id="map"></div>
+
+<script>
+    /** Common parameters used in the following functions:
+     * @param {Object} trainDetails - A Train object returned from amtrak's fetchTrain function
+     * @param {Object} stationData - A custom object with both metadata and timetable data for each station to populate map markers with
+     * @param {string} origin - The specified origin city of the search. This inherently defaults to the origin station of the entire route if not specified in the search field
+     * @param {string} destination - The specified destination city of the search. This inherently defaults to the terminal station of the entire route if not specified in the search field
+     */
+    /** detectionNavigationFlow
+     This function enables the frontend to be able to handle both sequential and direct requests to the webpage. This function helps the share function operate as intended.
+     */
+    function detectNavigationFlow() {
+        const queryParams = new URLSearchParams(window.location.search);
+
+        if (queryParams.has("trainID") || (queryParams.has("origin") && queryParams.has("destination"))) {
+            return "direct";
+        }
+
+        const sequentialData = localStorage.getItem("singleTrainData") && localStorage.getItem("stationMarkers");
+        if (sequentialData) {
+            return "sequential"
+        }
+
+        return "invalid"
+    }
+
+    /** handleNavigationFlow
+     This function dictates which method to use when populating the details page, depending on the determination of how the page is accessed via detectNavigationFlow
+     */
+    async function handleNavigationFlow() {
+        const flow = detectNavigationFlow();
+
+        if (flow === "sequential") {
+            populateSequentialFlow();
+        } else if (flow === "direct") {
+            await populateDirectFlow()
+        } else {
+            handleInvalidFlow();
+        }
+    }
+
+    /** populateSequentialFlow
+     This function details the actions the frontend takes to populate the details page if accessed sequentially
+     */
+    function populateSequentialFlow() {
+        const trainDetails = JSON.parse(localStorage.getItem("singleTrainData"));
+        const stationData = JSON.parse(localStorage.getItem("stationMarkers"));
+
+        if (trainDetails && stationData) {
+            populatePage(trainDetails, stationData)
+            updateURL(trainDetails, stationData, localStorage.getItem("origin"), localStorage.getItem("destination"))
+        } else {
+            alert("Missing sequential data; redirecting to the search page")
+            window.location.href = "trainsearchandmap.html";
+        }
+    }
+
+    /** populateDirectFlow
+     This function details the actions that the frontend takes to populate the details page if accessed directly
+     This depends on a return from a backend file to work properly
+     */
+    async function populateDirectFlow() {
+        const queryParams = new URLSearchParams(window.location.search);
+        const trainNumber = queryParams.get("trainID")
+        const origin = queryParams.get("origin");
+        const destination = queryParams.get("destination");
+
+        try {
+            const response = await fetch(`/urlSearch/details?trainID=${trainNumber}&origin=${origin}&destination=${destination}`)
+            if (!response.ok) throw new Error("Failed to fetch train data through direct flow")
+
+            const data = await response.json();
+            // trainDetails must be an array
+            // stationMarkers must be an array, structure described in trainrouteandmap
+            populatePage(data.trainDetails[0], data.stationMarkers, origin, destination)
+
+        } catch (error) {
+            console.error("Error fetching direct navigation data:", error);
+            alert("Unable to load train details. Please try again.");
+            window.location.href = "trainsearchandmap.html"
+        }
+    }
+
+    /** handleInvalidFlow
+     This function redirects the user to a fallback page if the program can't determine which flow to send the request to
+     */
+    function handleInvalidFlow() {
+        alert("Invalid or incomplete data. Redirecting to search page.");
+        window.location.href = "trainsearchandmap.html"
+    }
+
+    /**
+     * notificationUpdate
+     * This function is to be invoked every 2 minutes that the page is kept on the screen, which pings notificationCheck.js
+     * for JSON files to update the user in the event that a train is running late or has arrived at a major station of
+     * the route.
+     */
+    async function notificationUpdate(trainID, destinationCity) {
+        // Notification sound
+        const notificationSound = new Audio("mixkit-happy-bells-notification-937.wav");
+        console.log("Notification updating...")
+
+        const response = await fetch(`/notifications/${trainID}/${destinationCity}`);
+
+        // JSON data is stored in this variable...
+        const data = await response.json();
+        console.log(data)
+
+        // Handle notification for delay
+        if (data.delay[0]) {
+            const delayMinutes = data.delay[1];
+            showNotification(`This train is ${delayMinutes} minutes late.`);
+            await notificationSound.play();
+        }
+
+        // Handle notification for major city arrival
+        if (data.majorCity[0]) {
+            const majorCity = data.majorCity[1];
+            showNotification(`The train has arrived and is holding at ${majorCity}.`);
+            await notificationSound.play();
+
+        }
+    }
+
+   /**
+   * showNotification
+   * Displays a browser notification with the provided message.
+   */
+   function showNotification(message) {
+       if ("Notification" in window) {
+           Notification.requestPermission().then((permission) => {
+               if (permission === "granted") {
+                   const notification = new Notification("Train Notification", {
+                       body: message
+                       // No icon specified, as the website already has one
+                   });
+               }
+           });
+       } else {
+           console.warn("Browser notifications not supported.");
+       }
+   }
+ 
+
+    /** populatePage
+     This function populates the informational data on the left side of the screen
+     @param {Object} trainDetails
+     @param {Object} stationData
+     @param {String: null} origin
+     @param {String: null} destination
+     */
+    function populatePage(trainDetails, stationData, origin = null, destination = null) {
+        // This allows the page to populate the data when the site is accessed normally
+        if (localStorage.getItem("origin")) {
+            origin = localStorage.getItem("origin")
+        }
+        if (localStorage.getItem("destination")) {
+            destination = localStorage.getItem("destination")
+        }
+        // const origin = localStorage.getItem("origin") || "Unknown"
+        // const destination = localStorage.getItem("destination") || "Unknown"
+        // const routes = JSON.parse(localStorage.getItem("routeCoordinates"))
+
+        console.log("Train details:", trainDetails);
+        console.log("Station details:", stationData);
+
+        let firstStation;
+        let lastStation;
+
+        if (origin && destination) {
+            firstStation = stationData.find((station) => station.city.toLowerCase() === origin.toLowerCase())
+            lastStation = stationData.find((station) => station.city.toLowerCase() === destination.toLowerCase())
+        } else {
+            firstStation = stationData[0];
+            lastStation = stationData[stationData.length - 1];
+        }
+        console.log(`${firstStation.city}, ${lastStation.city}`);
+
+        // Notification interval switched to 10000 for the demonstration
+        window.setInterval(() => {notificationUpdate(trainDetails.trainID, lastStation.city)}, 120000);
+
+        if (trainDetails) {
+            // if (origin && destination) {
+            document.getElementById("route").textContent =`${firstStation.city} to ${lastStation.city}`;
+            document.getElementById("train-number").textContent = trainDetails.trainNum;
+            document.getElementById("train-name").textContent = trainDetails.routeName;
+            document.getElementById("departure").textContent = `${firstStation.dep ? new Intl.DateTimeFormat("en-US", {
+                dateStyle: "short",
+                timeStyle: "short",
+                timeZone: "America/Chicago"
+            }).format(new Date(firstStation.dep)) : "Unknown"}`;
+            document.getElementById("arrival").textContent = `${lastStation.arr ? new Intl.DateTimeFormat("en-US", {
+                dateStyle: "short",
+                timeStyle: "short",
+                timeZone: "America/Chicago"
+            }).format(new Date(lastStation.arr)) : "Unknown"}`;
+            document.getElementById("last-station").textContent = trainDetails.eventName;
+            document.getElementById("speed").textContent = `${trainDetails.velocity.toFixed(1)} MPH`;
+
+            if (lastStation.schArr && lastStation.arr) {
+                const scheduledArrival = new Date(lastStation.schArr);
+                const estimatedArrival = new Date(lastStation.arr);
+
+                const delayInMinutes = Math.round((estimatedArrival - scheduledArrival) / (1000 * 60));
+
+                document.getElementById("delay").textContent = delayInMinutes > 1
+                    ? `${delayInMinutes} minutes late`
+                    : delayInMinutes === 1 ?` ${delayInMinutes} minute late`
+                        : delayInMinutes === 0 ? "On time"
+                            : delayInMinutes === -1 ? `${Math.abs(delayInMinutes)} minute early`
+                                : `${Math.abs(delayInMinutes)} minutes early`;
+            } else {
+                document.getElementById("delay").textContent = "Unknown"
+            }
+        } else {
+            document.querySelector(".info").innerHTML = `<p> No train details found. Please return to the search page.</p> `;
+        }
+
+
+        let map = L.map('map').setView([37.8, -96], 4);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        }).addTo(map);
+
+
+        if (stationData && stationData.length > 0) {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(position => {
+                    const userLat = position.coords.latitude;
+                    const userLon = position.coords.longitude;
+
+                    L.marker([userLat, userLon], {
+                        icon: L.icon({
+                            iconUrl: "https://unpkg.com/leaflet@1.7.1/dist/images/marker-icon.png",
+                            iconSize: [24, 36],
+                            iconAnchor: [12, 36]
+                        })
+                    }).addTo(map).bindPopup("Your Location");
+                });
+            }
+
+            const coordinates = stationData.map(station => [station.lat, station.lon]);
+            if (coordinates.length > 1) {
+                L.polyline(coordinates, {color: 'blue', weight: 3, opacity: 0.7}).addTo(map);
+            }
+            stationData.forEach((station) => {
+                const coords = [station.lat, station.lon];
+
+                L.circleMarker(coords, {
+                    radius: 6,
+                    fillColor: "#AAAAAA",
+                    color: "#000000",
+                    weight: 1,
+                    fillOpacity: 1
+                }).addTo(map).bindPopup(() => {
+                    const currentTime = new Date();
+
+                    // Convert station times to Date objects
+                    const actualArrival = station.arr ? new Date(station.arr) : null;
+                    const actualDeparture = station.dep ? new Date(station.dep) : null;
+
+                    // Check if the actual arrival and departure times are in the past
+                    const showActualTimesOnly =
+                        (actualArrival && actualArrival < currentTime) &&
+                        (actualDeparture && actualDeparture < currentTime);
+
+                    // Conditional popup content
+                    if (showActualTimesOnly) {
+                        return `
+                            <b>${station.name} Station (${station.code})</b><br>
+                            ${station.city}, ${station.state}<br>
+                            <b>Arrived:</b> ${actualArrival ? new Intl.DateTimeFormat("en-US", {
+                            dateStyle: "short",
+                            timeStyle: "short",
+                            timeZone: "America/Chicago"
+                        }).format(actualArrival) : "Unknown"}<br>
+                            <b>Departed:</b> ${actualDeparture ? new Intl.DateTimeFormat("en-US", {
+                            dateStyle: "short",
+                            timeStyle: "short",
+                            timeZone: "America/Chicago"
+                        }).format(actualDeparture) : "Unknown"}
+        `;
+                    } else {
+                        return `
+                        <b>${station.name} Station (${station.code})</b><br>
+                            ${station.city}, ${station.state}<br>
+                            <b>Scheduled Arrival:</b> ${station.schArr ? new Intl.DateTimeFormat("en-US", {
+                            dateStyle: "short",
+                            timeStyle: "short",
+                            timeZone: "America/Chicago"
+                        }).format(new Date(station.schArr)) : "Unknown"}<br>
+                            <b>Estimated Arrival:</b> ${actualArrival ? new Intl.DateTimeFormat("en-US", {
+                            dateStyle: "short",
+                            timeStyle: "short",
+                            timeZone: "America/Chicago"
+                        }).format(actualArrival) : "Unknown"}<br>
+                            <b>Scheduled Departure:</b> ${station.schDep ? new Intl.DateTimeFormat("en-US", {
+                            dateStyle: "short",
+                            timeStyle: "short",
+                            timeZone: "America/Chicago"
+                        }).format(new Date(station.schDep)) : "Unknown"}<br>
+                            <b>Estimated Departure:</b> ${actualDeparture ? new Intl.DateTimeFormat("en-US", {
+                            dateStyle: "short",
+                            timeStyle: "short",
+                            timeZone: "America/Chicago"
+                        }).format(actualDeparture) : "Unknown"}`
+                        ;
+                    }
+                });
+
+            });
+
+            map.dragging.enable();
+            map.scrollWheelZoom.enable();
+            map.fitBounds(coordinates);
+
+        } else {
+            console.warn("Geolocation is not supported by this browser.");
+        }
+        // Share button population here
+        const shareButton = document.getElementById("shareButton")
+        shareButton.addEventListener("click", () => {
+            const sharedDetails = {
+                route: `${firstStation.city} to ${lastStation.city}`,
+                trainNumber: trainDetails.trainNum,
+                trainName: trainDetails.routeName,
+                arrival: `${new Intl.DateTimeFormat("en-US", {
+                    dateStyle: "short",
+                    timeStyle: "short",
+                    timeZone: "America/Chicago"
+                }).format(new Date(lastStation.arr))}`,
+                departure: `${new Intl.DateTimeFormat("en-US", {
+                    dateStyle: "short",
+                    timeStyle: "short",
+                    timeZone: "America/Chicago"
+                }).format(new Date(firstStation.dep))}`,
+                link: window.location.href
+            };
+
+            const shareText = `Train Tracking Details:
+            Route: ${sharedDetails.route}
+            Train Number: ${sharedDetails.trainNumber}
+            Train Name: ${sharedDetails.trainName}
+            Arrival: ${sharedDetails.arrival}
+            Departure: ${sharedDetails.departure}
+            Track live at: ${sharedDetails.link}`;
+
+            // Web Share API for modern browsers
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Train Tracking Details',
+                    text: shareText,
+                    url: sharedDetails.link
+                }).catch(err => console.error('Error sharing:', err));
+            } else {
+                // Fallback: Copy to clipboard
+                navigator.clipboard.writeText(sharedDetails.link).then(() => {
+                    alert('Train tracking details copied to clipboard! Share it with your friends.');
+                }).catch(err => console.error('Error copying to clipboard:', err));
+            }
+        });
+    }
+
+    /** updateURL
+     * Updates the URL address with a unique URL that a user can share with others to get the same page they were looking at,
+     * as long as the train is still in motion. This supports the sequential flow function in order to spawn these URLs to share,
+     * where direct flow can be used to support those shared URLs.
+     */
+    function updateURL(trainDetails, stationDetails, origin = null, destination = null) {
+        if (!trainDetails) return;
+
+        const trainID = trainDetails.trainID;
+
+        if (!origin) {
+            origin = stationDetails[0].city;
+        }
+
+        if (!destination) {
+            destination = stationDetails[stationDetails.length - 1].city;
+        }
+
+        const urlDisplay = `${window.location.origin}${window.location.pathname}?trainID=${encodeURIComponent(trainID)}&origin=${encodeURIComponent(origin)}&destination=${encodeURIComponent(destination)}`;
+
+        history.replaceState({path: urlDisplay}, "", urlDisplay)
+    }
+
+    // Begin driver
+    document.addEventListener("DOMContentLoaded", () => {
+        handleNavigationFlow();
+    });
+
+</script>
+
+</body>
+</html>

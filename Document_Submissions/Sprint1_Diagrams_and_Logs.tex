@@ -1,0 +1,131 @@
+\documentclass[letterpaper, hidelinks, 11pt, DIV = 10]{scrartcl}
+
+\usepackage[]{graphicx,fontawesome,hyperref,xcolor,soul,outlines}
+\graphicspath{{./Images}}
+\setcounter{secnumdepth}{0}
+\title{Sprint 1: Diagrams and Logs}
+\subtitle{\faGithub{} \href{https://github.com/James-R-Brown/Amtrakr/}{\color{blue}Amtrakr Repository}\\ \faYoutube{}\href{https://youtu.be/-Q9wrQPycrs}{\color{blue}Sprint 1 Demonstration Video}}
+\subject{CSC 750-001}
+\author{James Brown\and Ramesh Theerdhala\and Varshini Nallabothula\and Ram Vamshi Rudraram\and Chaitanya Latha Sevella}
+\date{\today}
+
+\begin{document}
+	\begin{titlepage}
+		\maketitle
+		\thispagestyle{empty}
+	\end{titlepage}
+	\clearpage
+	\pagenumbering{roman}
+	\tableofcontents
+	\clearpage
+	\pagenumbering{arabic}	
+	\section{Sprint Backlog}
+		\begin{outline}
+			\1 Pull down information from Amtrak's APIs and prepare the information pulled for publication
+			\1 Develop a user-friendly GUI for users to access the information easily
+			\2 At the end of this sprint, the main skeleton of the GUI (design of the website, barebones map, menus) should be finished and ready for implementation of future GUI features
+		\end{outline}
+	\section{User Scenarios}
+		\subsection{Use Case Diagram}
+		\begin{figure}[h]
+			\centering
+			\includegraphics[scale = 0.5]{UseCaseDiagram1}
+		\end{figure}
+		\clearpage
+		\subsection{User Stories}
+			\begin{figure}[h]
+				\centering
+				\includegraphics[scale=0.3]{stories1}
+			\end{figure}
+			\clearpage
+			\begin{figure}[h]
+				\centering
+				\includegraphics[scale=0.5]{stories2}
+			\end{figure}
+	\clearpage
+	\section{Class Diagram}
+		\begin{figure}[h]
+			\centering
+			\includegraphics[scale=0.5]{Main}
+		\end{figure}
+	\section{Scrum Meeting Log}
+		Scrum meetings were arranged and led by scrum master James Brown. The following sections detail the meeting logs recorded on the given date, written from James's perspective.
+		
+		\subsection{October 14th}
+			Today, we mostly laid down the groundwork for how the workflow would be set up, and we claimed backlog items to focus on. I encouraged the team to take their time to research the technology required to implement whichever backlog item that they wished to focus on, as most group members were still new to constructing a web page in HTML/CSS and JavaScript.
+			
+			I claimed the back end portion of the backlog, where I would prepare a few functions to ping the Amtrak API upon request, and return all relevant information about a train or trains requested by a front end call. The exact interaction between the front end and back end will be refined in a later sprint; I just need to be sure to figure out how to pull information down from an API and prepare it for dispatch to the front end upon request.
+			
+			The rest of the team (Ramesh, Varshini, Ram, and Chaitanya) indicated interest in researching and working on developing the front end portion of the backlog.
+			
+			At this point, we started making plans to finalize a user scenario table for all group members to reference when working on the individual features of the frontend.
+			
+			At the end of the meeting, I asked for everyone who hadn't yet made a GitHub account to make one, and install Git Bash for making commits to the GitHub repository. We also finalized our schedule for scrum meetings for the remainder of the sprint.
+		\subsection{October 15th}
+			Ramesh presented a diagramming software that we could use for making the class diagram and use case diagram. This should make the construction for all future diagrams easier to use.
+			
+			I checked in on the rest of group's status on whether or not they had configured Git and GitHub on their local machines. A couple of members were running into some odd issues configuring Git Bash and generating SSH keys to associate with their GitHub accounts, so we agreed to meet after class the next day to troubleshoot the errors in-person. I suspect it has to do with using Git Bash on Windows.
+			
+			All of Ramesh, Ram, Chaitanya, and Varshini were making good progress on refreshing their skills in HTML/CSS, and I was making good headway into investigating which Amtrak API to use, as well as how to pull from the API and to later populate the website with Express.js.
+			
+			Continuing on from our discussion about the diagram software, Ramesh requested me to make the front end backlog item more clear for everyone to know exactly which features were to be implemented on the front end so the rest of the front end team had a better idea about how to design the site. So, I took on the task to make the user story table for everyone else to refer to when developing the website. This would also help Ramesh in the creation of the use case diagram, as well. In the meantime, I encouraged the rest of the group to continue their research in HTML/CSS to prepare for being assigned components of the user story table to be presented the following day.
+		
+		\subsection{October 16th}
+			I started the meeting by presenting the group with the user story table, complete with the features that I wanted to have implemented in order to fulfill what my idea of a ``skeleton website" should have. In essence, I wanted the frontend team to create the design of the website and any webpages necessary, as well as prepare certain elements of the webpage to receive data pulled from the API. So, I added stories for the general design of the webpages, the map interface, an informational toolbar, API access, and a notification button.
+			
+			After this, I asked the team to take on features of the website that they wanted to work on. Ramesh and Varshini were interested in collaborating on designing the webpages, while Ram and Chaitanya were interested in looking into implementing the map interface. I reiterated that I was still interested in working on preparing the API access portion of the user stories.
+			
+			At the end of the meeting, I explained the branches to be used on Git when making pushes to the GitHub. I recommended the front end team to use the \texttt{frontend} branch, while I would push to the \texttt{backend} branch for the API access.
+			
+		\subsection{October 17th}
+			I found an appropriate API to use for the project, and now had something concrete to work with to prepare staging the API information for publication to the website. I mentioned that between this meeting and the next that I would begin exploring the API a bit further, and develop the JavaScript code as necessary in order to ship the API data out to the frontend during a later sprint.
+			
+			Ramesh was taking on working on the website, and was still brushing up on HTML/CSS to better understand how to do so. He mentioned that he would continue to study HTML/CSS and try to work on the webpage code in tandem, if possible.
+			
+			In a similar vein, Varshini was also still refreshing her HTML/CSS skills in preparation for making the webpage, and let me know that she'd be sure to consult me if she ran into any difficulties in understanding the feature she was assigned. Varshini is planning on working alongside Ram to learn about how to prepare the webpage during the time before the next meeting.
+			
+			Chaitanya and Ram have been researching on an appropriate map interface to use in the website. I mentioned that this shouldn't need to be made from scratch, and that there's likely a library out there that makes adding a map interface much easier. They both planned on continuing to research the available map interfaces that could be used in our website during the time before the next meeting.
+		
+		\subsection{October 18th}
+			I managed to learn how to ``ping" the Amtrak API, but I was still working on the details of how to return that data to the front end. I mentioned that I was going to continue working on my skills in Express to see if there's enough tools that the framework provides me in order to achieve this goal.
+			
+			Ramesh has continued studying on HTML/CSS, but has requested a rough image of how I'd like the website to look like. I explained that the map interface portion of the website should be the prominent feature of a webpage, while information on queried trains would show up in a sidebar. The toolbar and notification button could appear in a landing page, and the search function could be accessed after getting past the landing page. Finally, details of a searched train could be expanded by clicking on the desired train in the sidebar of the page where the map interface is. With a better idea, Ramesh was looking to have at least a few webpages made by next week, along with Varshini's help.
+			
+			Varshini was also still working on refreshing her HTML/CSS skills, and planned on working with Ramesh to prepare the website. Similar to Ramesh, Varshini mentioned that she would be looking to have some concrete cody ready at some point next week.
+			
+			Ram was researching map interfaces, but was running into trouble on finding resources where these map interface libraries could be found. I told him that I would message him some links of map interface libraries that I knew of. He mentioned that he would continue researching these libraries in his own time, as well as look into the map interfaces that I would send him and Chaitanya.
+			
+			In a similar vein, Chaitanya was going to look into other ways to implement the map interface, as well. In addition, she said that she'd pitch in on working on the notification button of the website, if she was happy with her map research results over the weekend.
+		
+		\subsection{October 21st}
+			I managed to implement the Express server effectively by using it to monitor potential requests for train information, as a proof of concept. My next challenge was to add functionality for the website to pull station information, if necessary. I'm hoping to have the train call and station call functions in their own files, so that the Express server can be sequestered into its own file, simplifying the overall structure of the backend.
+			
+			Ramesh opened up by presenting the diagrams he made in the diagram software that he was ready to submit. At this point in time, the connections needed to be made on the class diagram. He's also worked with Varshini to get the webpages of the website ready. He'll be helping Varshini with further refinements to the webpage.
+			
+			Varshini has a running proof-of-concept of a website on her device, and is looking to be able to connect the buttons up together to enable smooth navigation across all webpages included. She's hoping to have this part of the webpage ironed out by tomorrow.
+			
+			Chaitanya and Ram seem to have found suitable map interfaces, and are looking to develop them for integration with the website. They've found different possible implementations of the map, so they'll make their preferred implementation and we'll decide on which one to include tomorrow. These map interfaces seem to have a zoom feature built-in, which conveniently fulfills a backlog requirement of the next sprint.
+		
+		\subsection{October 22nd}
+			Ram and Chaitanya presented their preferred map interfaces to the group today, after having worked on developing them. The team voted to use Chaitanya's map, as it had clear buttons for zooming in and out, and a built-in panning function.
+			
+			After making this, Chaitanya has been assisting Varshini and Ramesh with finalizing the webpages for the website. There's a good navigation link between the landing page, search page, and results page, but the map interface and train detail page still needed to be included. The rest of the frontend team mentioned that they would work collaboratively to include the map interface in the results page, as well as ensuring navigation between all webpages would remain intact while making this change.
+			
+			Varshini worked on completing the search page, adding fields to search for trains by destination, departure/destination, and train number. She also worked to include the notification button on the landing page, as well. At this point, all that needed to be added on her end was to add the toolbar and hamburger menu to the landing page.
+			
+			I demonstrated the Express server's functionality, as well as what information the train API returned when pinged. I've managed to separate the train API ping into its own file, now I need to separate the station API into its own file.
+			
+		\subsection{October 23rd}
+			I managed to complete the backend implementation for fetching station information from the Amtrak API, and pushed this final product to the \texttt{backend} branch. I'll be in charge of merging all branched to \texttt{trunk}, our designated production branch, by submission time.
+			
+			Ramesh has helped out the rest of the frontend team with finalizing the diagram and completing the webpage features, focusing on integrating the map into the website.
+			
+			Varshini showed the group the final product of the four webpages. While the content of the webpages was about what we were looking for, we weren't able to get the toolbar implemented onto the landing page in time for the end of the sprint. Additionally, the navigation between pages wasn't functional at the end of the sprint. While we have a good foundation to work from with this end product, \ul{we'll need to implement the toolbar and restoring navigation to the website by the end of the next sprint.}
+			
+			Chaitanya added the fourth webpage, a focus page that would show the details of a train that a user may click as a result of a search. She added in some example text on this page and the search results page to better demonstrate what the output should be when the frontend is able to ping the Amtrak API through the backend code.
+			
+			Ram was able to help the rest of the group in restoring functionality to the website after the addition of the fourth webpage, particularly when adding the map interface to the fourth page.
+			
+			There were some late issues with connecting the frontend team's computers with GitHub, so the team sent me the finalized code to commit and push to GitHub. This is why I'm the only one listed on the repo's commit history so far. We're hoping to resolve these issues by next sprint.
+			
+\end{document}

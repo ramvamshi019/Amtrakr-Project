@@ -1,0 +1,156 @@
+\documentclass[letterpaper, hidelinks, 11pt, DIV = 10]{scrartcl}
+
+\usepackage[]{graphicx,fontawesome,xcolor,soul,outlines,array,ragged2e,svg,longtable,adjustbox}
+\usepackage[colorlinks = true, linkcolor  = blue, urlcolor=blue]{hyperref}
+\renewcommand{\figureautorefname}{Figure}
+\graphicspath{{./Images}}
+\setcounter{secnumdepth}{0}
+\title{Sprint 3 Report}
+
+% Update the YouTube and GitHub links to this sprint's version of the software
+% Make sure to link to the specific commit that this sprint's demonstration features
+\subtitle{\faGithub{} \href{https://github.com/James-R-Brown/Amtrakr/releases/tag/v0.3.0}{\color{blue}Amtrakr Repository v0.3.0}\\ \faYoutube{} \href{https://youtu.be/Oq5NGdfH6e8}{\color{blue}Sprint 3 Demonstration Video}}
+\subject{CSC 750-001}
+\author{James Brown\and Ramesh Theerdhala\and Varshini Nallabothula\and Ram Vamshi Rudraram\and Chaitanya Latha Sevella}
+\date{\today}
+
+\begin{document}
+	\begin{titlepage}
+		\maketitle
+		\thispagestyle{empty}
+	\end{titlepage}
+	
+	\clearpage
+	\pagenumbering{roman}
+	{
+		\hypersetup{linkcolor=black}
+		\tableofcontents
+	}
+	\clearpage
+	\pagenumbering{arabic}
+	
+	\section{Sprint Backlog}
+		\begin{outline}
+			\1 Display the information of the train’s scheduled/actual departure/arrival time, aswell as delay time
+			\1 Display status of trains in progress to a destination, along with estimated time ofarrival to the next
+			\1 Location services integration (if allowed by the user) should zoom the map in onwhere the user is located
+		\end{outline}
+		
+		\newpage
+		
+	\section{User Stories}
+		\vspace*{15mm}
+		\begin{Center}
+			\begin{longtable}{ | m{12em} | m{12em} | m{12em} | }
+				\hline
+				Work Item & Story & Tasks \\ \hline \endhead
+				Show a searched train's scheduled departure and arrival time & "As a user of the web application, I'd like to see the searched train's scheduled departure and arrival time at each station on the route that I've searched." & \textbf{1. }Ping the API to receive scheduled arrival and departure times of each station along the selected route \newline \textbf{2. }Display this information on the map interface upon clicking a station location \newline \textbf{3. }Display this information for the next station and the terminal station for the selected train on the details page \\ \hline
+				Show a searched train's delay time & "As a user who's looking to travel by train, I'd like to know if my train is delayed to better organize my schedule." & \textbf{1. }Display the selected train's current time delay on the details page by comparing the scheduled and actual arrival times of the last station the train departed from \newline \textbf{2. }Flag a searched train as "Delayed" on the search results page \\ \hline
+				Display the status of trains in progress & "As a user who's looking to travel by train, I'd like to know if the train I'm interested in hasn't been disrupted due to weather or some other unforseen circumstance." & \textbf{1. }Flag a searched train whenever it is affected by a service disruption, either by highlighting the searched train in red, or by some other means to catch the attention of the user of this rare scenario \\ \hline
+				Display a train's estimated arrival time to a selected station & "As a user who's looking to travel by train, I'd like to know the estimated arrival time of a train to a selected station, regardless if the train is arriving earlier or later than scheduled." & \textbf{1. }Display estimated arrival time of a train to each station when a station is clicked on the map interface \\ \hline
+				Display the user's location on the map relative to the searched routes (if permitted by the user) & "As a user who's interacting with the application, I'd like to see my location relative to the train routes I'm searching to get a better idea of where I am relative to those routes and/or stations." & \textbf{1. }Place a point on the map interface after a train search is made to show the user's location on the map \newline \textbf{2. }Alter the map's zoom to include the user's location relative to the searched routes \\ \hline
+			\end{longtable}
+		\end{Center}
+		\newpage
+		
+	\section{Swimlane Diagram}
+	\begin{figure}[h!]
+		\centering
+		\includegraphics[scale=0.28]{swim}
+	\end{figure}
+	
+	\newpage
+	\section{Sequence Diagram}
+		\begin{figure}[h!]
+			\centering
+			\includegraphics[scale=0.28]{sequence diagram}
+		\end{figure}
+	
+	\newpage
+	\section{Scrum Meeting Log}
+	
+		Scrum meetings were arranged and led by scrum master James Brown. The following sections detail the meeting logs recorded on the given date, written from James's perspective.
+		
+		\subsection{November 7, 2024}
+			We spent a good part of this meeting on discussing whether or not the sprint backlog I have defined for this sprint were clear enough or not, and the deliverables we'll need to act on in order to satisfy all items in the log. As it is, they seem to be a bit too broad to take at face value, so I'll need to cut these up into more digestable user stories.
+			
+			Ramesh brought up a good point on whether or not this application should exhibit real-time updates on any page of the website that we're working on. This might be good to add, especially for the notification feature that we're planning on adding in the next sprint, but I'm currently unsure of how much extra workload adding that particular feature would incur. I feel that we've already got a pretty full plate workload-wise, so I inclined towards having the website return data at the time of the user's search \textit{only}, and not in real-time at any point after the search. I think this should allow us to focus on getting the log features implemented \textit{first}, then we can focus on augmenting them with real-time support down the line, if we have time.
+			
+			Since I need to establish some more concrete work items in the user stories for the rest of the group to tackle, Chaitanya and Ram were planning on discussing which parts of the sprint backlog they were interested in taking on.
+			
+			Varshini asked a few questions related to the status page (the fourth page that the user can access), and which parts of the sprint should be reflected onto that page. This will be another item that I'll need to add when I finalize the user stories for this sprint.
+			
+			Despite lacking a concrete assignment for everyone, I recommended everyone to familiarize themselves with the JSON attributes that the \texttt{amtrak} API returns, as well as what tools JavaScript provides to transform and and display data that's received from the backend. These processes will be really critical to the success of this sprint.
+		
+		\subsection{November 8, 2024}
+			I've been looking into what kinds of data that my filtered JSONs from our backend implementation returns to see if I need to add anymore information to these returned JSONs in order to make an effort to complete our sprint log. So, I wanted to take a bit more of a dive into the \texttt{fetchStation()} function provided by the API in order to see if we can gather time information from there. Currently, we're only taking coordinate information from that function, but I have a feeling there might be more going on in the background that I can use to make our lives a little bit easier.
+			
+			Since I provided everyone with the user stories at this meeting, I was able to properly delegate assignments to everyone at this meeting.
+			
+			I assigned Ramesh and Varshini to complete the implementation of the location services functionality that will show where the user is located relative to the searched train route. I recommended them to brush up on \texttt{Leaflet} functions that allow developers to alter the zoom of a map to contain the totality of a given set of points.
+			
+			Ram and Chaitanya were interested in looking into how to implement displaying the estimated time of arrival on the train station popups. I recommended them to look into the \texttt{amtrak} API's documentation to see if there was any information that this API could return that could help them finish this story. I also recommended them to brush up on the \texttt{Leaflet} library as well, in order to add this information to the map once gathered from the backend.
+		
+		\subsection{November 11, 2024}
+			After researching all of the items that the API returns, I've discovered that the \texttt{Stations} attribute returned from the \texttt{fetchTrain()} function is the function that contains all of the time information that this sprint is predicated on. I've been experimenting with collecting this information in the frontend in preparation to display this data, but I have a good idea on how to find scheduled and estimated times of arrival and departure at this point. Now I just need to demonstrate that this information can be extracted and placed on the website itself.
+			
+			Ramesh and Varshini completed the UML diagrams needed for this sprint after receiving the user stories that I made for them on the 8th. On top of this, they've been researching on the best way to add the location of the user to the map, particularly when zooming in/out to include the user's location alongside the searched train routes. I directed them to look over our release for Sprint 2, where I used \texttt{Leaflet}'s \texttt{fitBounds()} method to achieve this task once the user has submitted a valid search query.
+			
+			Ram and Chaitanya have also been researching the \texttt{amtrak} API's documentation, as well as other ways to extract and add times to the map. While I appreciated the research that they managed to do, I explained that the API that we have already provides us with a nice framework to pull from; we don't have to worry about \texttt{axios} libraries and things like that, as the library we've been given abstracts that for the most part.
+		
+		\subsection{November 12, 2024}
+			Following up from yesterday, I demonstrated some of my findings with the \texttt{Stations} attribute within a \texttt{Train} JSON. This particular attribute contains a JSON of JSONs, numbered from 0 to the $n-1$ station that's visited by the train traveling the searched route. Within those attributes is another JSON with a lot of useful information, but there are two attributes that stick out: \texttt{arr} and \texttt{dep}. These attributes contain the date and time of when the train is currently expected to arrive and depart from the selected station. Perhaps the most interesting conversation that came out of this discovery was how to handle the time zone differences depending on where in the world a user may be using the web page. The times stored in those attributes are displayed in the station's local time zone, meaning that these times may need to be transformed to a uniform time zone prior to displaying the time to the user. We decided that we'd aim for displaying all times in Central Time for the time being, but this could be a backlog item that we could add in the future where a user can select which time zone they'd like to view these times in.
+			
+			Ramesh and Varshini have managed to complete the user location feature in a prototype file outside of the project, and are now planning on inserting this feature into the website.
+			
+			Ram and Chaitanya have continued looking over \texttt{amtrak}'s API documentation, particularly on how the information it gathers is actually fetched. I echoed comments I made from yesterday that the exact details of how the API gathers information upon receiving a request isn't necessarily within our scope of focus for this sprint, and to focus more on what \textit{type} of data they need to complete their assignment. I think the discovery that I talked about in this meeting also helped direct them into a better direction, too.
+		
+		\subsection{November 13, 2024}
+			In anticipation to assign this particular work item to another group member, I've been looking in to what the \texttt{amtrak} API returns for trains that are experiencing service disruptions. There is one attribute returned from the \texttt{fetchTrain()} method, \texttt{statusMsg}, that \textit{might} return information about a service disruption, but I'm not entirely sure whether or not this is the case; the documentation doesn't seem nearly as extensive for this particular attribute. I'll keep this in mind for later once we assign someone to this task.
+			
+			Ramesh and Varshini have been working on translating their prototypical working code of the user location feature over to the website in-development, but Ramesh has run into an obstacle where he can't seem to run the website properly on his device. I directed him to the demonstration I made for the team to show how to start the server and navigate to the web address where the server hosts the website. By doing this, I hope he'll be able to get a visual on whether or not his and Varshini's implementation of this feature is functional or not.
+			
+			Ram and Chaitanya have continued familiarizing themselves with the \texttt{amtrak} API documentation after the discovery I made yesterday. I believe they're ready to take action on their assignment of implementing estimated times of arrival/departure for each station fairly soon.
+		
+		\subsection{November 14, 2024}
+			Ramesh met up with me shortly before our scheduled scrum meeting today, where we found the root of the problem that he and Varshini were running into the previous day: Their device's version of node.js was significantly out of date. After taking the time to update node.js on their device, the website managed to work as expected. With this pretext, I encouraged everyone else in the group to also ensure that their device's installation of node.js was up to date, as it's necessary to be able to run the website the way that it's intended to be run.
+			
+			I started to investigate the API on if there was a simple way to gather the delay time -- how many minutes late a train may be -- from one of the returned JSONs. I did not find anything that could satisfy this particular user story in the API-provided JSONs alone, so that means that this time will likely have to be derived as a difference between the scheduled and actual/estimated departure/arrival time to any searched route/station. I'll need to think about the logic on how to implement this particular feature carefully, as the details will have significant implications on how the notification system can be added in the next sprint.
+			
+			Now that Ramesh and Varshini are able to view the website properly, they feel confident about being able to implement this feature successfully by the next meeting. Ramesh added that, after our 1-on-1, he feels comfortable helping out the others with their own installs/updates to their version of node.js, if necessary.
+			
+			As it turns out, Ram and Chaitanya were also running into some errors when experimenting with adding their feature to the website that were likely related to their old versions of node.js on their personal devices, as well. I suggested that they attempt to install the newest version of node.js before trying to run the server and accessing the website again. Otherwise, it sounds like they are making good progress on adding estimated arrival/departure times to the station points on the map. They seem to have a prototype in the works, it just needs to be added to the website at this point.
+		
+		\subsection{November 15, 2024}
+			While mulling over the logic of displaying delay time for a certain train, I decided to take on some additional user stories to work on while thinking this part over for the weekend. I decided to take on displaying a searched train's scheduled arrival/departure time. By doing so, I think I'll be able to give Ram and Chaitanya some advice on how to add the estimated arrival/departure time to the map, as well.
+			
+			On top of taking on that work item, I'll also need to try and find a library of sorts that can read times and take the difference of them in a way where we could find the difference between two times to get the delay time. I imagine there's probably something out there; I've worked with the R programming language extensively before, and that language has a lot of support for handling dates and times in that manner.
+			
+			Ramesh and Varshini have completed adding the current location of the user to the map, and have demonstrated it as functional in today's scrum meeting. With this, I've assigned them another work item in the user story list to attend to: Flagging whether or not a train is experiencing a service disruption, as I've mentioned in this log previously. I also updated this particular user story to have some more detailed information on exactly how I wanted this implementation to be made.
+			
+			Ram and Chaitanya are currently in the middle of coding a solution for adding the estimated times of arrival/departure to the map, but they're not exactly sure from which API object this information comes from. I gave them a quick demonstration of the website, and in using the ``Inspect Element" feature on my browser, showed them what JSONs were being returned and what data was within these JSONs to visualize exactly how the data was being returned up to the frontend. I emphasized on the four attributes within the \texttt{Station} sub-JSON that contain the data relevant to their assignment: \texttt{arr}, \texttt{dep}, \texttt{schArr}, and \texttt{schDep}.
+			
+			They were also running into some 404 errors when running the server. They had moved the \texttt{index.html} file outside of the \texttt{Website} directory briefly while working on this, which is likely what caused this issue. I explained that \texttt{server.js} looks for this index file in that directory; if it can't find it there, it simply won't display it, and the page hierarchy of the website breaks at that point. I encouraged them to move the \texttt{index.html} page back into the \texttt{Website} folder prior to attempting to access the webpage again.
+		
+		\subsection{November 18, 2024}
+			Over the weekend, I managed to find a helpful library, \texttt{Intl}, that should be the solution for us handling, transforming, and manipulating dates and times gathered from the API. I'm currently working through some odd RangeErrors when trying to implement the functions used from this library, but I think I'm close to adding some of the times to the station annotations. Once I get this out of the way, the logic should be translatable to the status page in theory. I might have to do some local memory stuff to achieve this, but it seems feasible.
+			
+			Ramesh and Varshini are still working on the implementation of adding a status message notice. I think the main bottleneck here is trying to understand how to access the correct data attribute in one of the JSONs to run conditional statements against. I reminded them about where this data attribute was, and provided them with a rough pseudocode implementation of how I imagined they could move forward with this feature.
+			
+			Ram and Chaitanya have installed node.js and rearranged their project's file hierarchy, so they aren't experiencing the errors they were having before. They showed me an example pull from a train API service as a way to add times to the map, but I told them that the example wouldn't be necessary, as the API we have in the backend already has the data we need to accomplish this task. However, I commended them on their self-motivated experiment on implementing an API in a different manner. 
+		
+		\subsection{November 19, 2024}
+			I managed to resolve the RangeError issues I was encountering yesterday, and managed to populate the station annotations on the map with the scheduled arrival and departure times. Beyond the RangeError, I also battled with some sorting issues here. Since the API returns information somewhat asynchronously, the arrangement of stations within the \texttt{Train} object would go out of line, resulting in assigning incorrect time schedules to each station. I had to sort these prior to assigning the times to each station, similar to what I did for adding the stations to the map in sprint 2, to align the times to the map properly. Next, I'll need to explore how to use \texttt{Intl} to gather the delay time for a train (or how many minutes a searched train is running behind).
+			
+			Ramesh and Varshini have continued work on adding the flagging feature to the map, but are encountering some errors when trying to visit the third page. Their current implementation seems to interrupt the page's attempt at rendering routes and station locations. Ramesh wants to have another 1-on-1 with me on the 20th to further discuss implementation details; I think he's running into a TypeError issue, or a control flow issue, but we'll see after tomorrow's meeting.
+			
+			Ram and Chaitanya have acquired the current zip files from Ramesh and Varshini with the user location implementation, but were having some trouble getting the files contained within the archive running on her system. I think Chaitanya was lost in the \texttt{node\_modules} directory, which is a \textit{large} directory containing all the dependencies used in the project. I reminded her to focus on the contents of the \texttt{Website} directory when completing their implementation of adding estimated times.
+		
+		\subsection{November 20, 2024}
+			Ramesh and Varshini were working diligently on adding the status flagging to the website, but continued running into issues where the website would encounter several errors when trying to add the list items dynamically \textit{and} adding the train's operational status to the same list item. I met with Ramesh 1-on-1 and gave him a pseudocode guideline on how to implement this particularSince I was more intimately familiar with how the backend-to-frontend exchange took place, as well as how the website is structured, I took this work item on to complete myself.
+			
+			Ram and Chaitanya have been experimenting a lot on adding the estimated arrival and departure times, but were unable to add these successfully in the end. Since I had managed to add the scheduled times successfully, I added these to the train station points and status page successfully.
+			
+			I managed to successfully implement the above features, as well as dynamically-populating the search result list and adding information to the final details page of the searched train route. On the details page, I also successfully managed to add the time deviation details. While our work item pertained specifically to displaying the arrival delay time, I noticed that there were quite a few cases where this projected arrival time could be earlier than scheduled, so I added functionality to this feature to be able to show \textit{both} early and delayed time differences. Instead of example text/search results in these areas, we now have an actual working example of this search function and details page working in practice! On top of this, I also added the route and station points onto the map on the details page.
+	
+\end{document}

@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Train Routes and Map</title>
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+
+    <!-- Moment.js   -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/intl/1.2.5/Intl.min.js" integrity="sha512-/ArHcCxOUEzVJqTclr4BXgOh822PkcTim88bqb4EBKnn71lsbIjdZzRJb2+/zI0EWrcOTYnDCBrN2/5luFwf5A==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+    <style>
+        body {
+            margin: 0;
+            display: flex;
+            height: 100vh;
+        }
+        /* Style for the left part containing the list of trains */
+        #train-list {
+            width: 30%;
+            padding: 20px;
+            box-sizing: border-box;
+            background-color: #f4f4f4;
+            overflow-y: auto;
+        }
+        /* Style for the right part containing the map */
+        #map {
+            width: 70%;
+            height: 100%;
+        }
+        ul {
+            list-style-type: none;
+            padding: 0;
+        }
+        li {
+            padding: 10px;
+            font-size: 18px;
+            border-bottom: 1px solid #ddd;
+        }
+        li:hover {
+            background-color: #ddd;
+            cursor: pointer;
+        }
+        .disruption {
+            color: white;
+            background-color: red;
+        }
+        .train-item.highlight {
+            background-color: #e6f7ff; /* Light blue background */
+            border-left: 4px solid #1890ff; /* Blue accent */
+        }
+
+        .train-item.disruption {
+            background-color: red;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Train list container -->
+    <div id="train-list">
+        <h2>Train Routes</h2>
+        <ul id = "trainRoutes"></ul>
+<!--        <div class="btn-container">-->
+<!--            <button class="btn btn-details" onclick="window.location.href='detailsnmap.html'">Details</button>-->
+<!--            <button class="btn btn-status">Status</button>-->
+<!--        </div>-->
+    </div>
+
+    <!-- Map container -->
+    <div id="map"></div>
+
+    <script>
+
+        function getColorByIndex(index) {
+            const largePalette = [
+                "#1b9e77", "#d95f02", "#7570b3", "#e7298a", "#66a61e", "#e6ab02", "#a6761d", "#666666",
+                "#a6cee3", "#1f78b4", "#b2df8a", "#33a02c", "#fb9a99", "#e31a1c", "#fdbf6f", "#ff7f00",
+                "#cab2d6", "#6a3d9a", "#ffff99", "#b15928", "#6baed6", "#3182bd", "#9ecae1", "#ffeda0"
+            ];
+            return largePalette[index % largePalette.length];
+        }
+
+        // Initialize the map and set its view to the United States with a specific zoom level
+        var map = L.map('map').setView([37.8, -96], 4);
+
+        // Add a tile layer to add to our map (this is the background map image)
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        }).addTo(map);
+
+        // Enable panning and zooming (default in Leaflet)
+        map.dragging.enable();
+        map.scrollWheelZoom.enable();
+
+        const receivedTrain = JSON.parse(localStorage.getItem("trainData"));
+
+        // Console prompt for testing control flow and debugging
+        console.log("Retrieved data: ", receivedTrain)
+
+        // Fetching individual stations and getting coordinates to plot on the map
+        if (receivedTrain && receivedTrain.length > 0) {
+            // const stationCodes = [];
+            const stationData = [];
+            // let routeLine = [];
+            const trainRoutesList = document.getElementById("trainRoutes")
+            // An array to hold all promises made, so we can make sure all promises are responded to before drawing our map
+            const fetchPromises = [];
+            const stationCodes = receivedTrain.flatMap(train =>
+                train.stationList.map(station => station.code)
+            );
+            let uniqueStations = stationCodes;
+            if (stationCodes.length > 1) {
+                uniqueStations = [...new Set(uniqueStations.flat())]
+            }
+            console.log(`uniqueStations pre-details: ${uniqueStations}`)
+
+            uniqueStations.flatMap((stationCode) => {
+                const fetchPromise = fetch(`/stationCall/${stationCode}`)
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error(`Failed to receive data for station ${stationCode}`);
+                        }
+                        return response.json();
+                    })
+                    .then(stationStuff => {
+                        stationData.push({
+                            code: stationCode,
+                            lat: stationStuff.lat,
+                            lon: stationStuff.lon,
+                            city: stationStuff.city,
+                            state: stationStuff.state,
+                            name: stationStuff.name
+                        });
+                    })
+                    .catch(error => {
+                        console.error("Error fetching station data: ", error);
+                    });
+
+                fetchPromises.push(fetchPromise);
+            });
+            console.log(stationData)
+            // Wait for all fetch requests to complete
+            Promise.all(fetchPromises)
+                .then(() => {
+                    console.log(`Fetch promises: ${fetchPromises}`)
+                    // In the event the API returns points asynchronously, this will keep the ordering of stations intact
+                    stationData.sort((a, b) => a.index - b.index);
+                    localStorage.setItem("stationData", JSON.stringify(stationData))
+
+                    // Drawing the line through the points
+                    const sortedCoordinates = stationData.map(station => [station.lat, station.lon]);
+                    const polylines = [];
+                    const stationMarkers = [];
+                    receivedTrain.forEach((train, index) => {
+                        const coordinates = train.stationList.map (station => {
+                            const stationDetail = stationData.find(item => item.code === station.code)
+
+                            const marker = L.circleMarker([stationDetail.lat, stationDetail.lon], {
+                                radius: 6,
+                                fillColor: "#AAAAAA",
+                                color: "#000000",
+                                weight: 1,
+                                fillOpacity: 1
+                            }).addTo(map)
+                                .bindPopup(`<b>${stationDetail.name} Station (${stationDetail.code})</b><br>${stationDetail.city}, ${stationDetail.state}`);
+
+                            stationMarkers.push({marker, train});
+
+                            return  [stationDetail.lat, stationDetail.lon];
+                        });
+
+                    const polyline = L.polyline(coordinates, {
+                        color: getColorByIndex(index),
+                        weight: 3,
+                        opacity: 0.7
+                    }).addTo(map);
+
+                        // Create the corresponding list item
+                        const listItem = document.createElement("li");
+                        listItem.textContent = `${train.routeName} - Status: ${train.statusMsg.trim() ? train.statusMsg : "Operational"}`;
+                        listItem.classList.add("train-item");
+                        listItem.addEventListener("click", () => {
+                            const markers = train.stationList.map(station => {
+                                const stationDetail = stationData.find(item => item.code === station.code);
+                                return stationDetail ? {
+                                    code: station.code,
+                                    lat: stationDetail.lat,
+                                    lon: stationDetail.lon,
+                                    name: stationDetail.name,
+                                    city: stationDetail.city,
+                                    state: stationDetail.state,
+                                    schArr: station.schArr, // Scheduled Arrival
+                                    arr: station.arr,       // Actual Arrival
+                                    schDep: station.schDep, // Scheduled Departure
+                                    dep: station.dep        // Actual Departure
+                                } : null;
+                            }).filter(Boolean); // Remove invalid entries
+
+                            localStorage.setItem("singleTrainData", JSON.stringify(train))
+                            localStorage.setItem("stationMarkers", JSON.stringify(markers))
+
+                            window.location.href = "detailsnmap.html"
+                        })
+
+                        if (train.statusMsg.trim()) {
+                            listItem.classList.add("disruption");
+                            listItem.addEventListener("click", () => {
+                                alert(`Service disruption detected for ${train.routeName}. Please check alternate routes.`);
+                            });
+                        }
+
+                        // Link the polyline and list item for easy reference
+                        polylines.push({ polyline, listItem });
+
+                        // Hover events for the list item
+                        listItem.addEventListener("mouseover", () => {
+                            // Highlight the associated polyline and dim others
+                            polylines.forEach(({ polyline: p, listItem: li }) => {
+                                p.setStyle({ opacity: p === polyline ? 1 : 0.2 });
+                                li.classList.toggle("highlight", li === listItem); // Highlight the list item
+                            });
+
+                            stationMarkers.forEach(({ marker, train: t }) => {
+                                marker.setStyle({
+                                    fillOpacity: t === train ? 1 : 0.1,
+                                    opacity: t === train ? 1 : 0.1
+                                });
+                            });
+                        });
+
+                        listItem.addEventListener("mouseout", () => {
+                            // Restore default opacity for all polylines and remove highlights
+                            polylines.forEach(({ polyline: p, listItem: li }) => {
+                                p.setStyle({ opacity: 0.7 });
+                                li.classList.remove("highlight");
+                            });
+
+                            stationMarkers.forEach(({ marker }) => {
+                                marker.setStyle({
+                                    fillOpacity: 1,
+                                    opacity: 1
+                                });
+                            });
+                            this.style.cursor = "default";
+                        });
+
+                        // Hover events for the polyline
+                        polyline.on("mouseover", () => {
+                            // Highlight the associated list item and dim other polylines
+                            polylines.forEach(({polyline: p, listItem: li}) => {
+                                p.setStyle({opacity: p === polyline ? 1 : 0.2});
+                                li.classList.toggle("highlight", li === listItem); // Highlight the list item
+                            });
+
+                            stationMarkers.forEach(({marker, train: t}) => {
+                                marker.setStyle({
+                                    fillOpacity: t === train ? 1 : 0.2,
+                                    opacity: t === train ? 1 : 0.2
+                                });
+                            });
+                        });
+
+                        polyline.on("mouseout", () => {
+                            // Restore default opacity for all polylines and remove highlights
+                            polylines.forEach(({ polyline: p, listItem: li }) => {
+                                p.setStyle({ opacity: 0.7 });
+                                li.classList.remove("highlight");
+                            });
+
+                            stationMarkers.forEach(({ marker }) => {
+                                marker.setStyle({
+                                    fillOpacity: 1,
+                                    opacity: 1
+                                });
+                        });
+
+                        })
+
+                        trainRoutesList.appendChild(listItem);
+                });
+
+                    localStorage.setItem("sortedCoordinates", JSON.stringify(sortedCoordinates));
+
+                    if (navigator.geolocation) {
+                        navigator.geolocation.getCurrentPosition(position => {
+                            const userLat = position.coords.latitude;
+                            const userLon = position.coords.longitude;
+
+                            userLocationMarker = L.marker([userLat, userLon], { icon: L.icon({ iconUrl: "https://unpkg.com/leaflet@1.7.1/dist/images/marker-icon.png", iconSize: [24, 36], iconAnchor: [12,36] }) })
+                                .addTo(map)
+                                .bindPopup("Your Location")
+
+                            const allCoordinates = [...sortedCoordinates, [userLat, userLon]];
+                            map.fitBounds(allCoordinates);
+                        }, error => {
+                            console.error("Geolocation failed:", error);
+                            map.fitBounds(sortedCoordinates);
+                        });
+                    } else {
+                        console.warn("Geolocation is not supported by this browser.");
+                    }
+
+                })
+                .catch(error => {
+                    console.error("Error in fetching station data:", error);
+                });
+        } else {
+            console.error("No trains or stations found in the received data.");
+        }
+
+    </script>
+</body>
+</html>

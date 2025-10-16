@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Train Search and Map</title>
+
+    <!-- Link to Leaflet CSS for the map -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+
+    <!-- Include some basic styling for the layout -->
+    <style>
+        /* General styles */
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            font-family: Arial, sans-serif;
+        }
+
+        /* Flex container to divide the page into two halves */
+        .container {
+            display: flex;
+            height: 100vh;
+        }
+
+        /* Left section for train search */
+        .train-search {
+            flex: 1;
+            padding: 20px;
+            background-color: #f0f0f0;
+            box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Train search form styling */
+        .train-search h2 {
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        .train-search form {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .train-search label {
+            margin: 10px 0 5px;
+        }
+
+        .train-search input, .train-search button {
+            padding: 10px;
+            font-size: 16px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+
+        .train-search button {
+            background-color: #FF5733;
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .train-search button:hover {
+            background-color: #C70039;
+        }
+
+        /* Right section for the map */
+        .map-section {
+            flex: 1;
+        }
+
+        /* Set the size of the map container */
+        #map {
+            height: 100%;
+            width: 100%;
+        }
+    </style>
+
+    <!-- Link to Leaflet JS for the map functionality -->
+    <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Train search section -->
+        <div class="train-search">
+            <h2>Search Trains</h2>
+            <form id="train-search-form">
+                <label for="from">From:</label>
+                <input type="text" id="from" placeholder="Enter starting location">
+
+                <label for="to">To:</label>
+                <input type="text" id="to" placeholder="Enter destination">
+
+                <!-- Add the OR label here -->
+                <p style="text-align: center; margin: 10px 0; font-weight: bold;">OR</p>
+
+                <label for="train-number">Train Number:</label>
+                <input type="text" id="train-number" name="train-number" placeholder="Enter train number">
+                <button type="submit">Search</button>
+            </form>
+        </div>
+
+        <!-- Train route/number search handling -->
+        <script>
+            // Request notification permission
+            if (Notification.permission !== "granted") {
+                Notification.requestPermission().then(permission => {
+                    if (permission === "granted") {
+                        console.log("Notification permission granted.");
+                    } else {
+                        console.log("Notification permission denied.");
+                    }
+                });
+            }
+
+            // Check if the browser supports service workers and register it
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('service-worker.js')
+                    .then(function(registration) {
+                        console.log('Service Worker registered with scope:', registration.scope);
+                    })
+                    .catch(function(error) {
+                        console.log('Service Worker registration failed:', error);
+                    });
+            }
+
+            document.getElementById('train-search-form').addEventListener('submit', async function (event) {
+                // This stops the webpage from refreshing when the button is pressed
+                event.preventDefault();
+                console.log(`Form submitted successfully`)
+
+                // Now, we gather the text entries...
+                // TODO: Handle misspellings of cities
+                const origin = document.getElementById("from").value.trim();
+                const destination = document.getElementById("to").value.trim();
+                const trainNumber = String(document.getElementById('train-number').value.trim());
+
+                console.log(`Train number received: ${trainNumber}`)
+
+                // ...and we'll check and see if there's a valid train through a backend request
+                try {
+                    let response;
+
+                    if (trainNumber) {
+                        // Train number search
+                        response = await fetch(`/trainNumberSearch/${trainNumber}`);
+                        if (localStorage.getItem("origin")) {
+                            localStorage.removeItem("origin")
+                        }
+                        if (localStorage.getItem("destination")) {
+                            localStorage.removeItem("destination")
+                        }
+                    } else if (origin && destination) {
+                        // Origin/Destination search
+                        response = await fetch(`/search?origin=${encodeURIComponent(origin)}&destination=${encodeURIComponent(destination)}`)
+                        localStorage.setItem("origin", origin)
+                        localStorage.setItem("destination", destination)
+
+                        console.log(`Response: ${response}`)
+
+                        if (!response.ok) {
+                            console.error(`Response error: ${response.status} - ${response.statusText}`)
+                            throw new Error(`HTTP error. Status: ${response.status}`)
+                        }
+                    } else {
+                        throw new Error('Please fill in either the train number or both origin and destination fields.');
+                    }
+
+                    if (!response.ok) throw new Error('No matching trains found');
+
+                    // Parse and store results
+                    const data = await response.json();
+                    console.log('Search Results:', data);
+                    localStorage.setItem('trainData', JSON.stringify(data));
+
+                    // Redirect to map page
+                    window.location.href = 'trainrouteandmap.html';
+                } catch (error) {
+                    console.error('Error fetching train data:', error);
+                    alert(`Error: ${error.message}`);
+                }
+            });
+
+        </script>
+        <!-- Map section -->
+        <div class="map-section">
+            <div id="map"></div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize the map and set its view to the United States
+        var map = L.map('map').setView([37.8, -96], 4);  // Center on US coordinates
+
+        // Add the tile layer from OpenStreetMap
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        }).addTo(map);
+
+        // Enable map dragging and zooming
+        map.dragging.enable();
+        map.scrollWheelZoom.enable();
+
+    </script>
+
+</body>
+</html>

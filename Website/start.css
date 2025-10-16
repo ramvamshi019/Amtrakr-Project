@@ -1,0 +1,113 @@
+/* General body and html styles */
+body, html {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  font-family: Arial, sans-serif;
+  background-color: #f5f5f5;
+}
+
+/* Hamburger menu icon */
+.hamburger-menu {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  font-size: 30px;
+  color: white;
+  background-color: rgba(0, 0, 0, 0.6);
+  padding: 10px;
+  border-radius: 5px;
+  cursor: pointer;
+  z-index: 100; /* Ensure it appears on top of other elements */
+}
+
+/* Hidden menu content */
+.menu-content {
+  display: none; /* Initially hidden */
+  position: absolute;
+  top: 60px; /* Below the hamburger icon */
+  left: 20px;
+  width: 250px;
+  padding: 20px;
+  background-color: rgba(0, 0, 0, 0.8);
+  color: white;
+  border-radius: 5px;
+  z-index: 100; /* Ensure it appears on top of other elements */
+  font-size: 18px;
+}
+
+/* Background for first page */
+.background {
+  background-image: url('https://www.amer.it/sites/default/files/styles/1200x630_crop/public/2019-12/railway.jpg?h=f695b006&itok=qe-pWKsX');
+  height: 100%;
+  background-size: cover;
+  background-position: center;
+  position: relative;
+  opacity: 0.6;
+}
+
+.welcome-text {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.welcome-text h1 {
+  color: white;
+  font-size: 80px;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.6), 4px 4px 8px rgba(0, 0, 0, 0.8);
+}
+
+/* Notification icon */
+.notification {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  font-size: 30px;
+  color: white;
+  background-color: rgba(0, 0, 0, 0.6);
+  padding: 10px;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.notification .badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  background-color: red;
+  color: white;
+  border-radius: 50%;
+  padding: 5px 10px;
+  font-size: 14px;
+}
+
+/* Overlay for Let's Start button */
+.overlay {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+  padding: 20px;
+  text-align: center;
+}
+
+.button-container a {
+  background-color: #FF5733;
+  color: white;
+  padding: 15px 30px;
+  text-decoration: none;
+  font-size: 24px;
+  border-radius: 5px;
+  transition: background-color 0.3s;
+}
+
+.button-container a:hover {
+  background-color: #C70039;
+}

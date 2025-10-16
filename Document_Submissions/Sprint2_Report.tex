@@ -1,0 +1,183 @@
+\documentclass[letterpaper, hidelinks, 11pt, DIV = 10]{scrartcl}
+
+\usepackage[]{graphicx,fontawesome,xcolor,soul,outlines,array,ragged2e,svg}
+\usepackage[colorlinks = true, linkcolor  = blue, urlcolor=blue]{hyperref}
+\renewcommand{\figureautorefname}{Figure}
+\graphicspath{{./Images}}
+\setcounter{secnumdepth}{0}
+\title{Sprint 2 Report}
+
+% Update the YouTube and GitHub links to this sprint's version of the software
+% Make sure to link to the specific commit that this sprint's demonstration features
+\subtitle{\faGithub{} \href{https://github.com/James-R-Brown/Amtrakr/releases/tag/v0.2.1}{\color{blue}Amtrakr Repository v0.2.1}\\ \faYoutube{} \href{https://youtu.be/sy259lmatVQ}{\color{blue}Sprint 2 Demonstration Video}}
+\subject{CSC 750-001}
+\author{James Brown\and Ramesh Theerdhala\and Varshini Nallabothula\and Ram Vamshi Rudraram\and Chaitanya Latha Sevella}
+\date{\today}
+
+\begin{document}
+	\begin{titlepage}
+		\maketitle
+		\thispagestyle{empty}
+	\end{titlepage}
+	\clearpage
+	\pagenumbering{roman}
+	{
+	\hypersetup{linkcolor=black}
+	\tableofcontents
+}
+	\clearpage
+	\pagenumbering{arabic}
+	
+	\section{Sprint Backlog}
+		\begin{outline}
+			\1 Add a toolbar to the landing page, where users can navigate to a hamburger menu to view information about the site (carried over from Sprint 1)
+			\1 Map out all train stations
+			\1 Map out all Amtrak routes
+			\1 \st{Enable map zoom for wherever the user may interact with the map} (delivered in Sprint 1)
+		\end{outline}
+	\newpage
+	\section{User Stories}
+		\begin{center}
+			\begin{tabular}{ | m{12em} | m{12em} | m{12em} | }
+				\hline
+				Work Item & Story & {\Centering}Tasks \\ \hline
+				Toolbar & "As a user who's viewing the website, I'd like to expand and collapse the informational features of the website" & \textbf{1.} Implement a toolbar along the top of the landing page that remains at the top, regardless of the position of any scroll bars\newline \textbf{2.} Add a "hamburger menu" to the left part of the toolbar to expand and collapse the informational pane of the website \\ \hline
+				Train Stations & "As a user, I'd like to be able to see the location of all Amtrak stations in the United States (and Canada, for international routes) on the site's map interface to get a better idea as to where Amtrak operates nationwide." & \textbf{1.} Interact with Amtrak's API to gather coordinates for all train stations\newline \textbf{2.} Add train stations as points onto the map interface \\ \hline
+				Train Routes & "As a user, I'd like to be able to see the route of a train that I've searched for on the map interface to see what stations the train stops at and which parts of the country the train runs through." & \textbf{1.} Find a Leaflet function that allows for the drawing of rail routes on the map interface\newline \textbf{2.} Gather relevant information from the Amtrak API to draw routes by the name of the route/number of the train selected \\ \hline
+			\end{tabular}
+		\end{center}
+	
+	\newpage
+	\section{Activity Diagram}
+		\begin{figure}[h]
+			\centering
+			\includegraphics[scale = 0.4]{activityDiagram}
+		\end{figure}
+	
+	\newpage
+	\section{State Diagram}
+		\begin{figure}[h]
+			\centering
+			\includegraphics[scale = 0.3]{stateDiagram}
+		\end{figure}
+	
+	\newpage
+	\section{Scrum Meeting Log}
+		Scrum meetings were arranged and led by scrum master James Brown. The following sections detail the meeting logs recorded on the given date, written from James's perspective.
+		
+		\subsection{October 24, 2024}
+			For the first meeting of the sprint, I discussed with the group about the two main backlog items we were looking to accomplish by the end of the sprint: Adding train stations and routes to the map interface when searching for a train number. In addition, we carried over a backlog item from last sprint to finish at the beginning of this sprint: The implementation of a toolbar. With the implementation of map zoom in the last sprint, we counted that planned backlog item as completed ahead of schedule.
+			
+			While we had developed a server file to listen for API calls on the frontend, our main task was to figure out exactly how to connect the backend to the frontend so that data can be passed up to the frontend/the user. While setting up an Express.js server was easy enough, we all weren't entirely certain of how to \textit{actually} connect the stack in order to send useful data up to the user.
+			
+			Since I was in charge of developing the backend portion of the website, I mentioned that I would start to look for resources on how to connect the stack, as well as on how to handle the data once it arrived on the frontend side of the website.
+			
+			Ramesh and Varshini were looking to do some pair programming to add the toolbar with a sample explanatory text on the drop-down menu/dialog box. Ramesh reminded me to produce a more thorough user story table for him to start creating the diagrams necessary for this report.
+			
+			As those two went to tackle that particular feature, Ram and Chaitanya were also happy to join me in studying how to connect the stack appropriately for this project. I emphasized that we were looking to make this application \textit{API-driven} (at least for this sprint), where data is acquired from the API upon request, and isn't stored in a database for long-term storage.
+		
+		\subsection{October 25, 2024}
+			A majority of the team were interested in having me share the notes that I take to make these logs, as they often contain some useful information on what resources they should be looking at, as well as to serve a reference on what their assignment is. From this meeting on, I've been sharing the meeting notes I've been keeping in Obsidian with the rest of the group.
+			
+			While looking into Express.js and how to connect the frontend with the server, I looked around at how to actually plot points onto the map interface once the data got there. Luckily, our team added the map interface using the \texttt{Leaflet} library during the first sprint, which provides a function \texttt{marker} to load a marker to add to the map at a given coordinate pair. I noted that we'll probably need to place this into a \texttt{for}-loop to iterate through the list of stations that a train runs through from the API in order to generate markers for all stations. Over the weekend, I was planning on continuing to research Express.js functionality, but I mentioned that I'll keep my eyes open on Leaflet methods.
+			
+			Ramesh and Varshini both managed to restore navigational functionality to the website, and are now working on adding the informational menu/drop-down of the hamburger menu on the toolbar. Now that the website could be navigated through normally without having to open each individual file, both Ramesh and Varshini were looking to implement the toolbar to completion by the beginning of next week.
+			
+			Chaitanya and Ram have also been looking into Express.js and how to connect the stack that we have. Ram came across the \texttt{fetch} method in JavaScript as a good method to use to achieve this goal, and would research this and similar functions over the weekend to see which function could help us complete our backlog tasks the best.
+		
+		\subsection{October 28, 2024}
+			After the weekend, I presented what I researched, as well as some other thoughts I had about implementation details of connecting the stack and mapping points and routes on the map. While mulling these details over, I had a concern about how exactly the frontend would load the data and populate the map; since I've been working on the backend, I was still a bit unfamiliar with how the frontend code worked, how it rendered webpages, control flow, and so on. In addition, I also wanted to look into how feasible it would be to map out the actual rail routes that these Amtrak trains follow, instead of simple lines connecting a sequence of stations. This particular item might be better served in a later sprint; I imagine most of the team would like to have this sprint to be able to better understand how to connect the stack together first.
+			
+			In addition, I let the group know exactly what my vision was for the website in the implementation of the stations and routes. Upon entering a train number in the search page, only the searched route and the stations it went through would appear on the map. In order to demonstrate that \textit{all} routes could be loaded onto the map in this manner, we'll have to make sure that for whatever number is input, a route is added to the map if there is an active train running that route.
+			
+			Ramesh and Varshini have managed to complete the addition of the toolbar to the starting page, having added the informational drop-down to the hamburger menu. We'll need to remember to add more detailed information about the website in the drop-down once we're a little more certain on how this website will work in a future sprint.
+			
+			After their research and hearing how I'd like to have the API's data appear on the map, Chaitanya and Ram were wanting to have more concrete details on what data points should be extracted from the API response to the map interface itself. I'll have to make sure that my member functions in the backend are grabbing all relevant data and staging it for returning to the frontend, which I haven't quite gotten around to yet.
+			
+			Chaitanya in particular has been looking into how \texttt{fetch} works, but was still uncertain of how exactly this would interact with a server. She's going to explore this particular interaction further, and I recommended her to reach out to me whenever she had specific questions about how to connect with the backend infrastructure that I made.
+			
+		
+		\subsection{October 29, 2024}
+			After thinking about Chaitanya's question yesterday about how to connect to my implementation of this website's backend, I realized that I needed to better explain the data that the API is returning to the rest of the group. Whenever the API function \texttt{fetchTrain()} is invoked, it returns a large amount of data about the train number that was passed in as an argument. Within this JSON, attribute \texttt{stations} contains a JSON of information on all the stations that the queried train number passes through. Through this attribute, we should be able to iterate through this sub-JSON and make another call to the API, \texttt{fetchStation()}, passing the train station abbreviation as argument. This returns another JSON, which has the latitude and longitude of the queried train station. Once this information is gathered and sent through to the frontend, the frontend should be able to handle adding map markers and routing between the markers.
+			
+			With that explanation, I'll need to make sure that the backend function that provides access to the \texttt{fetchStation()} API function, and is ready to send data back to the frontend. In addition, I'll also need to make another file that provides access to the \texttt{fetchTrain()} function. I feel like pinging this station would save some time vs. using \texttt{fetchAllStations()} and having to iterate through the \textit{entire} list of returned train numbers to find the one queried.
+			
+			Ramesh and Varshini have continued to look for other ways to improve the frontend design of the website since adding the toolbar and hamburger menu. They've refreshed the design of the search page, making it look a lot cleaner overall. After hearing about the research that Ram, Chaitanya and I have been doing on connecting the stack, they're also keeping an eye out on Leaflet methods and how to best integrate the connection to the frontend that they've been working on. I recommended that, while it was great that they were making the website look nicer, I felt that it was time to focus in on trying to connect with the backend as much as possible. This dynamic of the features that we're trying to implement will lay much of the foundation for how the remaining sprints will proceed coding-wise.
+			
+			Ram and Chaitanya have continued to review my current backend code that provides access to API functions, but since I need to re-write some of these, they're going to hold off on looking into my code until I have something that more closely resembles something that we might use for the final iteration of this sprint's website. In the meantime, the two are going to continue looking into connecting the stack with Express.js.
+		
+		\subsection{October 30, 2024}
+			Going down the logical order of operations I set in the last meeting, I've been working on a new file that will provide access to the \texttt{fetchTrain()} function first (initially named trainNumberSearch.js) before moving on to gathering more station information. In this process, I've been able to lay the groundwork for receiving data from a \texttt{fetch} function, specifically any number input in the train number field of the search page. But again, I'll need to make sure that I have this file completed and ready to go before proceeding to extracting more specific station information, as that file will depend on exactly how I send data back to the frontend.
+			
+			This has been a busy 24 hours for Ramesh and Varshini between other class assignments and working part-time jobs, but the two have been able to start researching up on how Express.js works, in a similar fashion to what Ram and Chaitanya have been researching.
+			
+			While I had yet to push the new file for accessing the API for train information, Chaitanya was able to look over the file that accesses all trains in progress on GitHub to get a better sense of how I'm constructing the backend. Along with her progress in Express.js research and tutorials, I believe she's getting a better understanding of what I'm doing in the backend code. I certainly could do a better job explaining myself about it, though\ldots I'll be sure to have a better explanation once I make the updated function call file.
+			
+			In a similar vein, Ram is continuing to look over the \texttt{fetch()} function, as well as how to pull data from a field in the frontend code to send it to the backend.
+		
+		\subsection{October 31, 2024}
+			\href[]{https://github.com/James-R-Brown/Amtrakr/blob/dd33ac9a75aa47b829feea545fe74ee0798ba747/APICalls/trainNumberSearch.js}{I made a push to our GitHub this evening} with my first version of the implementation of the \texttt{fetchTrain()} function, returning a smaller JSON of the information that is needed for this sprint. However, I hadn't gotten around to adding the station list to the returned JSON just yet; I just wanted to have a file to demonstrate to the group of what information the backend would receive from the frontend, and what data the backend would return, and how it does all of that through the server. Once I get around to adding that, I should be able to connect the stack myself. In that process, I'll need to figure out how to run the server so that it listens to the front end. You can't just run the html files one-by-one; we need to simulate this as a working website with a url you can navigate to, and I need to make sure any implications of that feature are considered when I'm sending data to and from the backend. Hopefully I'll have a better example for the next meeting.
+			
+			Ramesh has been having a busy week overall; he's had some significant assignments to complete for other classes. Despite this, he's still looking into Express.js demos, functions, and syntax. I requested that, if he saw any way that he could improve on the progress I was making, that he suggest it to me right away.
+			
+			Varshini has had a similarly busy 24 hours, but has been looking into Express.js demonstrations and tutorials wherever possible.
+			
+			Ram and Chaitanya have been doing a lot of review of our frontend implementation, trying to make sure that the map interface is ready to have points and routes added to it. I recommended them to take a look at my most recent commit to the \texttt{backend} branch to get an idea of how the backend implementation might look like. Again, I mentioned that this wasn't a final version of the backend implementation, but it would serve as a good example for how I'm approaching it.
+		
+		\subsection{November 2, 2024}
+			\begin{quote}
+				\textit{We decided to postpone our meeting on the 1st, and rescheduled it to the 2nd. Varshini was not feeling well enough to participate, and Ram was working a late shift. Varshini was still unwell today, so Ramesh was able to fill us in on what she's been working on on her behalf.}
+			\end{quote}
+		
+			I managed to make a proof-of-concept of connecting the stack on branch \texttt{backend-develop}. I forget exactly how, but I was able to get the server running and listen to what values I passed into Sprint 1's search page, and the console would indicate that the frontend received the response successfully. Now that I have this, I need to implement it to Ramesh and Varshini's current frontend version. I told them to either push their current version of the website up to GitHub, or email the directory to me so I could push it up and start working on it as soon as possible. Unfortunately, I was unable to demonstrate it working at this meeting, \href{https://youtu.be/x4NzOrRa1xE}{so I made a video demonstrating how this worked over the weekend to make up for it}. Now that the frontend has access to this data, I need to figure out how to retain this data for the next webpage to access to map out the stations and route. The function \texttt{localStorage()} seemed promising in this regard, so I was planning on seeing if I could implement it for presentation on Monday, depending on when the modern version of the website is placed on GitHub.
+			
+			Despite Varshini's illness, Ramesh would ask her to send me the current version of the website that they've been working on so I can connect the backend to it. He recommended me to double-check and make sure that it works in the way that they've intended it to on my device, and to let him and Varshini know if I ever run into issues with it. Other than that, they've both continued to research Express.js implementation details.
+			
+			Since I've managed to connect the stack, I requested Ramesh and Varshini to look into how to handle coordinates on the next page in preparation for mapping out the stations and routes.
+			
+			Chaitanya has been working with Ram on their own experiments to connect the frontend with the backend, but they were having issues having the server listen to all the webpages. After showing them my implementation, they realized that this implementation leaned heavily on having the starting page renamed to index.html, an apparent industry standard name for a starting page file. I requested the two to test my solution on their machines to see if they were able to navigate to the website through a browser address instead of file-by-file.
+		
+		
+		\subsection{November 4, 2024}
+			In the wake of the demonstration video I posted on the 3rd, I pushed the working code up to GitHub, and recommended everyone else in the group to experiment with it as they wished. Now that I have the modern version of the frontend, I'll need to work on implementing my solution to that version, as well as adding functionality to search for train details via the API. I imagine this will follow a similar structure to how I did it with searching for a single train. Once this is added, I can work on figuring out how the frontend holds data from page to page. But at this point, I feel pretty confident about making this happen.
+			
+			Ramesh had a few questions about how I connected the stack, specifically with how data will be handled from page to page. I gave the group a quick demonstration of my implementation, talking about how data flowed throughout the backend and how it was sent to the frontend. I recommended him to review my YouTube video that I posted on the 3rd for more information on this. 
+			
+			Varshini wanted to clarify what sprint deliverables that we were looking to achieve by the end of Wednesday, and asked about additional details on what to focus on for the remainder of the sprint.
+			
+			Because things have been changing so quickly on this project, I advised Ramesh and Varshini to look into figuring out how to route the received train data from the search page to the results page, where we can start adding points and a route to the results page.
+			
+			Ram and Chaitanya had looked at the demonstration video, and have been thinking of the best way to extract data from the returned JSON. I realized that the group would probably like to hear about the data types of all the attributes in that JSON that are returned, so that they'd have a better shot at implementing the mapping portion of this phase. I told everyone that I'd have some more details about what I was thinking about this part at the next scrum meeting. The most important part of this that I knew was that within that JSON, the \texttt{stationList} attribute would return its own JSON of stations that need to be iterated through.
+		
+		
+		\subsection{November 5, 2024}
+			I made a rough diagram detailing how I thought the frontend handling of the data returned from the API/backend, seen in \autoref{fig:sprint}. While adding the proof-of-concept to the modern version of the website, I've been running into some issues with keeping the server active and listening to requests when changing the index page. In the proof-of-concept demo video, I had changed the search page to be the index page. In our project however, the index page needed to be the start page. As I've been mulling over this issue, I managed to implement \texttt{fetchStation()} as a file that the server redirects requests to, allowing the frontend to access information about individual stations. The JSON that this particular file returns will be limited to the geographical location of the stations for now, but this may be expanded as necessary for a future sprint. At this point, after restoring server functionality, I'll need to help the rest of the team with the logic of extracting data from these JSONs and placing them on the map.
+			
+			Varshini has been looking at Express.js documentation along with Ramesh up until now. Varshini had another question to make it crystal clear exactly what deliverables we're committed to for this sprint, and I reiterated that we needed to figure out how to add stations and routes on the results page. I felt that demonstrating that the train number search function works would be adequate to demonstrate that this website is capable of achieving these goals. Inline with that, I recommended her to look into what other functions the map library \texttt{Leaflet} provides beyond the few we found earlier in the sprint, if there's anything that we're overlooking that could make the mapping process easier. However, I believe the logic part of mapping them out would be more difficult than mapping the points themselves. It's getting the data to the point where it \textit{can} be mapped that's the hard part.
+			
+			Chaitanya and Ram have been busy with other obligations over the last 24 hours, but they've been able to look into familiarizing themselves with my implementation of the connection throughout that time. I informed them that I would push the \texttt{fetchStation()} backend functionality to GitHub by the end of the night for them to review further. I also recommended them to think about how to code out the logic that I presented in the diagram.
+		
+		\subsection{November 6, 2024}
+			After using \texttt{localStorage} to carry the train information over to the map page, I was running into type errors when trying to take the \textit{stationList} JSON and iterate through it to gather the latitude and longitude values from the backend. I was under the impression that this was an array, before realizing that the attribute was its own JSON. After making some modifications to the backend's \texttt{fetchStation()} functionality to take this into account, I managed to iterate through the list of stations, staging the coordinates for addition to the map. With the help of some handy \texttt{Leaflet} functions, I was able to both add stations to the map \textit{and} routes to the map, completing all work items for the sprint.
+			
+			I initially thought that \texttt{Leaflet}'s \texttt{marker} function would work best for mapping stations, but these particular markers appeared rather large, and seemed to obfuscate exactly where the stations were along the route. Instead, I found the \texttt{circleMarker} function to be a bit more minimalistic, which looks much better for this particular use-case in my opinion.
+			
+			I had initially assigned the rest of the team to figure out how to implement these map features, but since I intimately knew about the API, the data types it returned, and had a good idea of where that data needed to go, I was able to complete this implementation myself.
+			
+			Ramesh, Varshini, Ram, and Chaitanya were all looking into how to add mapping and routing of the stations through \texttt{Leaflet} functions, and were actively experimenting on how to code it out. I communicated to them that there was a good chance that I would be able to finish out this particular part of the sprint, and they were okay with that possibility despite being assigned to the same task.
+			
+			To wrap up: I managed to successfully implement the rest of the sprint backlog items, and pushed the final product of the sprint up to GitHub for submission.
+		
+		
+		\newpage
+		\section{Appendix}
+		
+		\begin{figure}[h]
+			\centering
+			\includegraphics[scale = 0.1]{sprintDiagram}
+			\caption{A rough diagram of the logic flow to be implemented when pulling data from JSON responses from the backend/API}
+			\label{fig:sprint}
+		\end{figure}
+		
+
+\end{document}

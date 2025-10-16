@@ -1,0 +1,11 @@
+.idea
+.DS_Store
+Document_Submissions/*.aux
+Document_Submissions/*.log
+Document_Submissions/*.out
+Document_Submissions/*.synctex.gz
+Document_Submissions/*.toc
+Document_Submissions/Images/
+Document_Submissions/svg-inkscape/
+*/sandbox.*
+.vscode

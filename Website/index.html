@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Welcome to Amtrak</title>
+  <link rel="stylesheet" href="start.css"> <!-- Link to the external CSS file -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"> <!-- Font Awesome -->
+</head>
+<body>
+  <!-- Hamburger menu icon -->
+  <div class="hamburger-menu" onclick="toggleMenu()">
+    ☰
+  </div>
+
+  <!-- Hidden menu content -->
+  <div id="menu-content" class="menu-content">
+    <p>Amtrakr is a website and app that allows you to track Amtrak trains. You can search for Amtrak trains in one of two ways: Entering a valid train number of a train that is currently running, or entering in an origin/destination city pair that you'd like to find trains that connect the two cities.</p>
+      <p>This app depends on Amtrak's train API service being operational at the time you search for a train. While this API doesn't experience downtime too frequently, this website will not function properly in cases where the API becomes unavailable for any reason.</p>
+  </div>
+
+  <div class="background">
+    <div class="welcome-text">
+      <h1>WELCOME TO AMTRAK</h1>
+    </div>
+  </div>
+  
+<!--  <div class="notification">-->
+<!--    <i class="fas fa-bell"></i>-->
+<!--    <span class="badge">1</span>-->
+<!--  </div>-->
+
+  <div class="overlay">
+    <div class="button-container">
+      <a href="trainsearchandmap.html">Let's Start</a>
+    </div>
+  </div>
+
+  <script>
+    // JavaScript to toggle the visibility of the menu
+    function toggleMenu() {
+      var menu = document.getElementById('menu-content');
+      if (menu.style.display === 'block') {
+        menu.style.display = 'none';
+      } else {
+        menu.style.display = 'block';
+      }
+    }
+  </script>
+</body>
+</html>
